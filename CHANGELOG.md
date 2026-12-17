@@ -3,6 +3,17 @@
 A line here for every change a fork or a mount must know about: the module contract (`modules/README.md`), the
 handler's inputs (`createHearth`), or the routes' shapes. Newest first.
 
+## 0.5.0 (2026-12-17)
+
+- **One door for her tools.** `POST /hearth/tool/call` `{ tool, args }` runs any tool HEARTH has, for the asker's
+  home: the core `shell`, and every module's `<module>.<tool>`. `GET /hearth/tool/list` lists them.
+- **The shell:** a real shell (Git Bash, `cmd`, bash or sh) in her vault folder, with output capped and a time limit
+  that stops the whole process tree.
+- **Her hands.** A tool marked `hands: true` acts on the host itself. A home's devices may use such tools only once
+  the house owner turns them on (`POST /tool/hands`); the house owner always may.
+- Every tool call and refusal is logged per home in `.hearth/log/<home>.jsonl`, never with outputs.
+- Module tools may set `hands: true`, and their `run(args, ctx)` gets the route's context.
+
 ## 0.4.0 (2026-12-17)
 
 - **Her trajectory routes.** `POST /hearth/traj/put` (one run, or many) keeps each run once, by id.

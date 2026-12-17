@@ -55,6 +55,15 @@ in `docs/DESIGN.md` §9, not here.
 | `src/traj/formats.mjs` | Runs as training data: OpenAI messages + tools, ShareGPT; the Atelier's keep filters. |
 | `src/vault/bulk.mjs` | Writing many vault files into a fresh folder (an import), stand-ins remembered per folder. |
 
+## Tools
+
+| File | What it is |
+|---|---|
+| `src/tools/call.mjs` | `GET /hearth/tool/list`, `POST /tool/call` (core and module tools), `POST /tool/hands` (owner). |
+| `src/tools/shell.mjs` | The shell tool: a real shell in her vault folder, output capped, a time limit that stops the tree. |
+| `src/tools/hands.mjs` | Whether a home's devices may use tools that act on the host itself. |
+| `src/homes/log.mjs` | What was done in each home, one JSON line per event; never outputs or keys. |
+
 ## Modules: the extension point
 
 | File | What it is |
@@ -88,6 +97,7 @@ in `docs/DESIGN.md` §9, not here.
 | `tests/backup-format.test.mjs` | `src/backup/lines-read.mjs`, `lines-write.mjs`, `decode.mjs`, `migrate.mjs`, `secrets.mjs` |
 | `tests/backup-routes.test.mjs` | The backup routes end to end: round trip, toggles, keys, her keys' places, undo, owner only. |
 | `tests/traj.test.mjs` | `src/traj/*`: kept once, ratings, stats, the export's formats and filters. |
+| `tests/tools.test.mjs` | `src/tools/*`, `src/homes/log.mjs`: the shell, time limits, hands, module tools, the log. |
 | `tests/helpers.mjs` | Temporary folders and a small HTTP client for the tests. |
 
 ## Docs

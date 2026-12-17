@@ -23,6 +23,9 @@ import { hello, isPrivate, via } from "./net/hello.mjs";
 import { vaultRoutes } from "./vault/routes.mjs";
 import { backupRoutes } from "./backup/routes.mjs";
 import { trajRoutes } from "./traj/routes.mjs";
+import { createToolRoutes } from "./tools/call.mjs";
+import { createHands } from "./tools/hands.mjs";
+import { createLog } from "./homes/log.mjs";
 import { loadModules, moduleFolders } from "./modules/loader.mjs";
 
 const REPO_MODULES = fileURLToPath(new URL("../modules/", import.meta.url));
@@ -38,7 +41,9 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
   const homes = createHomes(root);
 
   const modules = { loaded: [], failed: [] };
-  const tools = new Map();
+  const tools = new Map(); // the modules' tools, "<module>.<tool>"
+  const hands = createHands(root);
+  const log = createLog(root);
   const listModules = () => ({
     modules: modules.loaded.map((m) => ({ name: m.name, routes: Object.keys(m.routes), tools: Object.keys(m.tools) })),
     failed: modules.failed,
@@ -49,6 +54,7 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
     ...vaultRoutes,
     ...backupRoutes,
     ...trajRoutes,
+    ...createToolRoutes({ moduleTools: tools, hands, log }),
   };
   let route = createRouter(core);
 
@@ -115,5 +121,5 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
     for (const m of modules.loaded) await Promise.resolve(m.stop?.()).catch(() => {});
   }
 
-  return { handle, ready, devices, homes, tools, modules: listModules, root, prefix, close };
+  return { handle, ready, devices, homes, tools, hands, log, modules: listModules, root, prefix, close };
 }
