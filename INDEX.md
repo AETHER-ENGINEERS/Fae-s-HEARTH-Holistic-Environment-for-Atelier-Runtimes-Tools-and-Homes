@@ -64,6 +64,15 @@ in `docs/DESIGN.md` §9, not here.
 | `src/tools/hands.mjs` | Whether a home's devices may use tools that act on the host itself. |
 | `src/homes/log.mjs` | What was done in each home, one JSON line per event; never outputs or keys. |
 
+## Live changes and sync
+
+| File | What it is |
+|---|---|
+| `src/events/routes.mjs` | `GET /hearth/events` (SSE, resumable), `GET /vault/changes?since=`, `GET /vault/manifest`. |
+| `src/events/bus.mjs` | Each home's numbered changes: a ring, listeners, "resync" when a client fell too far behind. |
+| `src/events/watch.mjs` | Watching a vault folder: every change, by vault name, HEARTH's temporary files left out. |
+| `src/vault/manifest.mjs` | A vault's whole shape (folders, files with size and mtime), for a first sync. |
+
 ## MCP servers, shared
 
 | File | What it is |
@@ -108,6 +117,7 @@ in `docs/DESIGN.md` §9, not here.
 | `tests/tools.test.mjs` | `src/tools/*`, `src/homes/log.mjs`: the shell, time limits, hands, module tools, the log. |
 | `tests/mcp.test.mjs` | `src/mcp/*`: one shared process, batches, ids, refusals, her own server's cwd and hands. |
 | `tests/fixtures/mcp/echo-server.mjs` | A tiny stdio MCP server for the tests. |
+| `tests/events.test.mjs` | `src/events/*`, `src/vault/manifest.mjs`: manifest, polling, SSE live and resumed, resync. |
 | `tests/helpers.mjs` | Temporary folders and a small HTTP client for the tests. |
 
 ## Docs

@@ -27,6 +27,8 @@ import { createToolRoutes } from "./tools/call.mjs";
 import { createHands } from "./tools/hands.mjs";
 import { createLog } from "./homes/log.mjs";
 import { createMcpRoutes } from "./mcp/routes.mjs";
+import { createBus } from "./events/bus.mjs";
+import { createEventRoutes } from "./events/routes.mjs";
 import { loadModules, moduleFolders } from "./modules/loader.mjs";
 
 const REPO_MODULES = fileURLToPath(new URL("../modules/", import.meta.url));
@@ -46,6 +48,8 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
   const hands = createHands(root);
   const log = createLog(root);
   const mcp = createMcpRoutes({ root, hands, log });
+  const bus = createBus();
+  const events = createEventRoutes({ bus });
   const listModules = () => ({
     modules: modules.loaded.map((m) => ({ name: m.name, routes: Object.keys(m.routes), tools: Object.keys(m.tools) })),
     failed: modules.failed,
@@ -58,6 +62,7 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
     ...trajRoutes,
     ...createToolRoutes({ moduleTools: tools, hands, log }),
     ...mcp.routes,
+    ...events.routes,
   };
   let route = createRouter(core);
 
@@ -111,7 +116,7 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
       const fromQuery = raw || req.method === "GET" || found.bytes;
       const body = fromQuery ? Object.fromEntries(url.searchParams) : parseJson(bytes);
       const home = found.open || found.home === false ? null : homes.enter(who, body.home);
-      const out = await found.run({ req, body, bytes, who, way, home, root, bodyHash, rest: found.rest });
+      const out = await found.run({ req, body, bytes, who, way, home, root, bodyHash, rest: found.rest, events });
       if (out && out.stream) return await streamOut(res, out), true;
       if (out && out.reply) return sendReply(res, out.reply), true;
       send(res, 200, out);
@@ -124,8 +129,9 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
   async function close() {
     await ready;
     mcp.close();
+    events.close();
     for (const m of modules.loaded) await Promise.resolve(m.stop?.()).catch(() => {});
   }
 
-  return { handle, ready, devices, homes, tools, hands, log, modules: listModules, root, prefix, close };
+  return { handle, ready, devices, homes, tools, hands, log, bus, modules: listModules, root, prefix, close };
 }

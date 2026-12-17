@@ -3,6 +3,16 @@
 A line here for every change a fork or a mount must know about: the module contract (`modules/README.md`), the
 handler's inputs (`createHearth`), or the routes' shapes. Newest first.
 
+## 0.7.0 (2026-12-17)
+
+- **Live changes, for sync.** Each home's vault is watched, and every change is numbered: HEARTH's own writes, and
+  anything changed on disk by her shell, her programs or a person.
+  - `GET /hearth/events` is Server-Sent Events, resumable from `Last-Event-ID`.
+  - `GET /hearth/vault/changes?since=` is for clients that poll.
+  - `GET /hearth/vault/manifest` gives the whole vault for a first sync, with the `seq` to follow from.
+  - `resync` is told when a client fell too far behind, and after a backup is brought in or undone.
+- Routes get `events` in their context.
+
 ## 0.6.0 (2026-12-17)
 
 - **MCP servers, shared.** Any MCP client adds `/hearth/mcp/<server>` as a tool server (streamable HTTP) and sees the
