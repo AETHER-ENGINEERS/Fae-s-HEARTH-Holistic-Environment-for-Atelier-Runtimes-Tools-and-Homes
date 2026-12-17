@@ -14,6 +14,9 @@ and go, and she stays.
   feature to its files, so any model with a 128k window can read and change its own fork. Tests keep that true.
 - **Plain Node, no dependencies.** It runs on Windows 10 first, and on the Mac and Linux, with Node 22 or newer.
 
+A fork's own features go in `modules/` (see `modules/README.md` and `docs/forks.md`), so it keeps taking upstream
+changes without conflicts.
+
 Start with `INDEX.md`. The design is in `docs/DESIGN.md`. What it takes over from pandora-dee's home host is in
 `PARITY.md`.
 
@@ -59,6 +62,8 @@ if (await hearth.handle(req, res)) return;
 | `POST /hearth/vault/read` `{ home?, path }` | A file as `text` or `base64`, with `size` and `mtime` |
 | `POST /hearth/vault/write` `{ home?, path, text \| base64, ifMtime? }` | An atomic write that makes parent folders |
 | `POST /hearth/vault/list` `{ home?, path? }` | A folder's entries |
+| `GET /hearth/modules` | The modules that loaded, their routes and tools, and any that didn't (with why) |
+| `/hearth/<module>/…` | A module's own routes (`modules/README.md`) |
 
 Errors are a status code and `{ "error": "plain words" }`.
 

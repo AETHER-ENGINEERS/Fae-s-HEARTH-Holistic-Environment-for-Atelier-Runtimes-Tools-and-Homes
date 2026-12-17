@@ -9,7 +9,7 @@ in `docs/DESIGN.md` §9, not here.
 
 | File | What it is |
 |---|---|
-| `src/hearth.mjs` | `createHearth({ root, trust, prefix })` → `{ handle(req, res) }`: the one handler SEASIDE mounts and `bin/` runs. The route table is here. |
+| `src/hearth.mjs` | `createHearth({ root, trust, prefix, modulesDir })` → `{ handle, ready, close }`: the one handler SEASIDE mounts and `bin/` runs. The route table is here, and modules join it. |
 | `bin/hearth.mjs` | Standalone: `hearth serve`, `home add`, `device add/list/remove`. |
 
 ## HTTP
@@ -35,6 +35,14 @@ in `docs/DESIGN.md` §9, not here.
 |---|---|
 | `src/homes/registry.mjs` | One folder per resident; the walls (a device enters only its own home). |
 
+## Modules: the extension point
+
+| File | What it is |
+|---|---|
+| `src/modules/loader.mjs` | Finds and checks modules (a `module.mjs` in each folder under `modules/`, and `<root>/.hearth/modules.json`); `GET /hearth/modules`. |
+| `modules/README.md` | How to write a module. Upstream ships no modules: a fork's own go in `modules/`, listed in `modules/INDEX.md`. |
+| `modules/INDEX.md` | A fork's own module files (empty upstream). |
+
 ## The vault on disk
 
 | File | What it is |
@@ -53,6 +61,10 @@ in `docs/DESIGN.md` §9, not here.
 | `tests/resolve.test.mjs` | `src/vault/resolve.mjs`, `src/vault/fsops.mjs` |
 | `tests/auth.test.mjs` | `src/auth/*`, `src/net/hello.mjs` |
 | `tests/vault.test.mjs` | End to end on a real server: the vault routes, walls, refusals, hard names. |
+| `tests/modules.test.mjs` | `src/modules/loader.mjs` and its wiring: loading, walls, refusals, modules.json. |
+| `tests/fixtures/modules/echo/module.mjs` | A test module that works. |
+| `tests/fixtures/modules/bad-name/module.mjs` | A test module with a name the core keeps (left out). |
+| `tests/fixtures/modules/broken-start/module.mjs` | A test module whose start() fails (left out). |
 | `tests/helpers.mjs` | Temporary folders and a small HTTP client for the tests. |
 
 ## Docs
@@ -63,6 +75,7 @@ in `docs/DESIGN.md` §9, not here.
 | `docs/backup-and-tuning.md` | Backups with trajectories (parity), and fine-tuning on the house hardware. |
 | `docs/network.md` | The SEASIDE mount, the routes, Windows/Mac rules, cleartext and the three ways in, trust. |
 | `docs/forks.md` | The ecosystem goal, the upstream → Box fork workflow, modules as the extension point, the sync flow. |
+| `CHANGELOG.md` | What a fork or a mount must know, by version: the module contract, the handler's inputs, routes. |
 | `PARITY.md` | pandora-dee `host/` features → HEARTH files → status. |
 
 ## Rules for changing HEARTH
