@@ -134,7 +134,7 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
 
   async function close() {
     await ready;
-    mcp.close();
+    await mcp.close();
     events.close();
     for (const m of modules.loaded) await Promise.resolve(m.stop?.()).catch(() => {});
   }
