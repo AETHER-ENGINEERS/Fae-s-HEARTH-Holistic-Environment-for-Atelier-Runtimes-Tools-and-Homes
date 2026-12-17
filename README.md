@@ -77,6 +77,7 @@ if (await hearth.handle(req, res)) return;
 | `POST /hearth/tool/call` `{ tool, args }`, `GET /tool/list` | Her tools: the shell, and every module's |
 | `/hearth/mcp/<server>` (MCP streamable HTTP), `GET /hearth/mcp` | The house's and her home's MCP servers, shared with every client |
 | `GET /hearth/events` (SSE), `GET /vault/changes?since=`, `GET /vault/manifest` | Follow her vault's changes live, or catch up; a first full sync |
+| `POST /hearth/tune/plan` → `/tune/run`, `GET /tune/runs`, `POST /tune/verdict` | Fine-tuning from her own trajectories, on the machine that can |
 | `GET /hearth/modules` | The modules that loaded, their routes and tools, and any that didn't (with why) |
 | `/hearth/<module>/…` | A module's own routes (`modules/README.md`) |
 

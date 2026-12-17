@@ -59,7 +59,8 @@ test("code lines stay short", () => {
 });
 
 test("each code file opens by saying what it is for", () => {
-  const bare = [...code, ...tests, ...modules].filter((f) => !/^(#!.*\n)?\/\/ \S/.test(text(f)));
+  // a Python file (a trainer) opens with "# ", the rest with "// "
+  const bare = [...code, ...tests, ...modules].filter((f) => !(f.endsWith(".py") ? /^# \S/ : /^(#!.*\n)?\/\/ \S/).test(text(f)));
   assert.deepEqual(bare, []);
 });
 

@@ -20,7 +20,8 @@ xdc apps (`docs/backup-and-tuning.md`). Those rows are at the top.
 - [x] Trajectory store and ratings → `src/traj/store.mjs` (0.3.0), and its routes: put, rate, stats, export as
   OpenAI or ShareGPT JSONL → `src/traj/routes.mjs`, `formats.mjs` (0.4.0)
 - [x] Round-trip test: import, then export, gives the same backup (`tests/backup-routes.test.mjs`)
-- [ ] The Atelier writes and reads `@traj/` and `@xdc/` records (a pandora-dee PR)
+- [ ] The Atelier writes and reads `@traj/` and `@xdc/` records (pandora-dee #125, open)
+- [x] Fine-tuning from her trajectories: curate, dataset, plan per machine, run, her verdict → `src/tune/` (0.9.0)
 
 ## The home host's features
 

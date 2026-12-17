@@ -52,7 +52,7 @@ export function createMcpRoutes({ root, hands, log }) {
     const text = JSON.stringify(run);
     const now = live.get(key);
     if (now && now.cfgText === text) return now.conn;
-    now?.conn.close(); // the config changed: start it afresh
+    if (now) await now.conn.close(); // the config changed: start it afresh
     const conn = connectStdio(name, run, { log: (e) => log.add(home.id, e) });
     live.set(key, { cfgText: text, conn });
     return conn;
@@ -86,9 +86,10 @@ export function createMcpRoutes({ root, hands, log }) {
     },
     "DELETE /mcp/*": { run: () => ({ reply: { status: 204 } }) },
   };
-  const close = () => {
-    for (const { conn } of live.values()) conn.close();
+  const close = async () => {
+    const all = [...live.values()].map(({ conn }) => conn.close());
     live.clear();
+    await Promise.all(all);
   };
   return { routes, close };
 }

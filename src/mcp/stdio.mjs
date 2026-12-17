@@ -90,16 +90,22 @@ export function connectStdio(name, cfg, { log = () => {} } = {}) {
       await init();
       send(method, params, true);
     },
+    /** Stop it, and answer once it has exited (at most 3 s): on Windows its folder stays busy until then. */
     close() {
-      if (child) {
-        try {
-          child.kill();
-        } catch {
-          /* gone */
-        }
-      }
+      const c = child;
       child = null;
       ready = null;
+      if (!c || c.exitCode !== null) return Promise.resolve();
+      return new Promise((resolve) => {
+        const t = setTimeout(resolve, 3000);
+        c.once("exit", () => (clearTimeout(t), resolve()));
+        try {
+          c.kill();
+        } catch {
+          clearTimeout(t);
+          resolve();
+        }
+      });
     },
   };
 }
