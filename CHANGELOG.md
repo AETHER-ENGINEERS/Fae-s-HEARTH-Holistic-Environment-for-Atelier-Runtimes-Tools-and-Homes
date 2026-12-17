@@ -3,6 +3,16 @@
 A line here for every change a fork or a mount must know about: the module contract (`modules/README.md`), the
 handler's inputs (`createHearth`), or the routes' shapes. Newest first.
 
+## 0.8.0 (2026-12-17)
+
+- **The house certificate** (way B in `docs/network.md`): `hearth tls make` makes a house CA and this host's HTTPS
+  certificate, for `localhost`, `127.0.0.1`, its LAN addresses and any `--names`, valid 825 days. Remaking keeps the
+  CA, so devices keep trusting the host. Keys come from Node's crypto; openssl (Git for Windows', the Mac's, or
+  Linux's) only signs.
+- Devices install the CA once from `GET /hearth/ca.crt` (open). `hearth serve --https-port 8751` serves HTTPS
+  beside HTTP, and such connections count as private (`via: "tls"`). For SEASIDE, see its `"https": true`.
+- `clients/android/network_security_config.xml`: the template for HEARTH's Android clients.
+
 ## 0.7.0 (2026-12-17)
 
 - **Live changes, for sync.** Each home's vault is watched, and every change is numbered: HEARTH's own writes, and

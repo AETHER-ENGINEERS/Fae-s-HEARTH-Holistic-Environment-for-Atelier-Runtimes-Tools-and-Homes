@@ -29,6 +29,7 @@ import { createHands } from "./tools/hands.mjs";
 import { createLog } from "./homes/log.mjs";
 import { createMcpRoutes } from "./mcp/routes.mjs";
 import { createBus } from "./events/bus.mjs";
+import { caRoute } from "./net/ca.mjs";
 import { createEventRoutes } from "./events/routes.mjs";
 import { loadModules, moduleFolders } from "./modules/loader.mjs";
 
@@ -58,6 +59,7 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
   const core = {
     "GET /hello": { open: true, run: ({ way, who }) => hello({ version: VERSION, way, who, homes: homes.list() }) },
     "GET /modules": { home: false, run: listModules },
+    ...caRoute,
     ...vaultRoutes,
     ...changeRoutes,
     ...backupRoutes,

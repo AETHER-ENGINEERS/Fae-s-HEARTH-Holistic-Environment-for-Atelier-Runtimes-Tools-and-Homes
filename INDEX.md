@@ -10,7 +10,7 @@ in `docs/DESIGN.md` §9, not here.
 | File | What it is |
 |---|---|
 | `src/hearth.mjs` | `createHearth({ root, trust, prefix, modulesDir })` → `{ handle, ready, close }`: the one handler SEASIDE mounts and `bin/` runs. The route table is here, and modules join it. |
-| `bin/hearth.mjs` | Standalone: `hearth serve`, `home add`, `device add/list/remove`. |
+| `bin/hearth.mjs` | Standalone: `hearth serve` (`--https-port`), `tls make`, `home add`, `device add/list/remove`. |
 
 ## HTTP
 
@@ -27,6 +27,8 @@ in `docs/DESIGN.md` §9, not here.
 | `src/auth/local.mjs` | The house owner: whom the mount vouches for (standalone: loopback only). |
 | `src/auth/devices.mjs` | Device keys in `<root>/.hearth/devices.json`: add, list, get, remove. |
 | `src/auth/sign.mjs` | Bearer keys (private connections only) and signed requests (`HEARTH-HMAC`), nonces, the clock window. |
+| `src/net/ca.mjs` | The house certificate: a house CA and this host's HTTPS certificate (openssl), `GET /hearth/ca.crt`. |
+| `clients/android/network_security_config.xml` | The Android clients' network rules: system and user CAs, cleartext for the LAN. |
 | `src/net/hello.mjs` | Which way a client came in (`loopback`, `tailnet`, `tls`, `plain`), and `GET /hearth/hello`. |
 
 ## Homes
@@ -119,6 +121,7 @@ in `docs/DESIGN.md` §9, not here.
 | `tests/mcp.test.mjs` | `src/mcp/*`: one shared process, batches, ids, refusals, her own server's cwd and hands. |
 | `tests/fixtures/mcp/echo-server.mjs` | A tiny stdio MCP server for the tests. |
 | `tests/events.test.mjs` | `src/events/*`, `src/vault/manifest.mjs`, `changes.mjs`: manifest, polling, SSE, resync, mkdir/move/delete. |
+| `tests/tls.test.mjs` | `src/net/ca.mjs`: the CA and certificate's names and dates, HTTPS counted private (skipped without openssl). |
 | `tests/helpers.mjs` | Temporary folders and a small HTTP client for the tests. |
 
 ## Docs

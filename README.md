@@ -33,6 +33,14 @@ On this computer, a request to `localhost` is the house owner. Another device ne
 node bin/hearth.mjs device add "Pixel tablet" --home pandora --root ./homes
 ```
 
+For HTTPS on the home network without Tailscale, make the house certificate. Each device then installs it once,
+from `/hearth/ca.crt`:
+
+```
+node bin/hearth.mjs tls make --root ./homes --names my-pc.lan
+node bin/hearth.mjs serve --root ./homes --lan --https-port 8751
+```
+
 The key is shown once. Over Tailscale HTTPS or the house certificate, a device may send it as
 `Authorization: Bearer <key>`. Over plain HTTP on the network it signs each request instead (`HEARTH-HMAC`, see
 `src/auth/sign.mjs`), so the key never travels in the clear. `--lan` opens the server to the network.
