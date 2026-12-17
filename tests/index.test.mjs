@@ -20,7 +20,10 @@ function walk(dir) {
 }
 const code = [...walk(path.join(ROOT, "src")), ...walk(path.join(ROOT, "bin"))].map(rel);
 const tests = walk(path.join(ROOT, "tests")).map(rel);
-const docs = [...walk(path.join(ROOT, "docs")).map(rel), "README.md", "PARITY.md"].filter((f) => fs.existsSync(path.join(ROOT, f)));
+// a fork's modules (docs/forks.md): their code is held to the same rules, and listed in modules/INDEX.md instead
+const modules = walk(path.join(ROOT, "modules")).map(rel).filter((f) => f.endsWith(".mjs"));
+const docs = [...walk(path.join(ROOT, "docs")).map(rel), "README.md", "PARITY.md", "modules/README.md", "modules/INDEX.md"]
+  .filter((f) => fs.existsSync(path.join(ROOT, f)));
 const index = fs.readFileSync(path.join(ROOT, "INDEX.md"), "utf8");
 const size = (f) => fs.statSync(path.join(ROOT, f)).size;
 const text = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -28,17 +31,20 @@ const text = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 test("every code and test file is in INDEX.md", () => {
   const missing = [...code, ...tests].filter((f) => !index.includes("`" + f + "`"));
   assert.deepEqual(missing, [], "add these to INDEX.md");
+  const modIndex = text("modules/INDEX.md");
+  const unlisted = modules.filter((f) => !modIndex.includes("`" + f + "`"));
+  assert.deepEqual(unlisted, [], "add these to modules/INDEX.md");
 });
 
 test("every path INDEX.md names exists", () => {
-  const named = [...index.matchAll(/`((?:src|bin|tests|docs|clients)\/[^`\s]+\.[a-z]+)`/g)].map((m) => m[1]);
+  const named = [...(index + text("modules/INDEX.md")).matchAll(/`((?:src|bin|tests|docs|clients|modules)\/[^`\s]+\.[a-z]+)`/g)].map((m) => m[1]);
   assert.ok(named.length > 5, "INDEX.md should name the files");
   assert.deepEqual(named.filter((f) => !fs.existsSync(path.join(ROOT, f))), [], "INDEX.md names files that aren't there");
 });
 
 test("files stay under their budgets", () => {
   const over = [
-    ...code.filter((f) => size(f) > BUDGET.code).map((f) => `${f}: ${size(f)} > ${BUDGET.code}`),
+    ...[...code, ...modules].filter((f) => size(f) > BUDGET.code).map((f) => `${f}: ${size(f)} > ${BUDGET.code}`),
     ...tests.filter((f) => size(f) > BUDGET.test).map((f) => `${f}: ${size(f)} > ${BUDGET.test}`),
     ...docs.filter((f) => size(f) > BUDGET.doc).map((f) => `${f}: ${size(f)} > ${BUDGET.doc}`),
   ];
@@ -47,19 +53,19 @@ test("files stay under their budgets", () => {
 });
 
 test("code lines stay short", () => {
-  const long = [...code, ...tests].flatMap((f) =>
+  const long = [...code, ...tests, ...modules].flatMap((f) =>
     text(f).split("\n").map((l, i) => [l, i]).filter(([l]) => l.length > LINE).map(([, i]) => `${f}:${i + 1}`));
   assert.deepEqual(long, [], `lines over ${LINE} characters`);
 });
 
 test("each code file opens by saying what it is for", () => {
-  const bare = [...code, ...tests].filter((f) => !/^(#!.*\n)?\/\/ \S/.test(text(f)));
+  const bare = [...code, ...tests, ...modules].filter((f) => !/^(#!.*\n)?\/\/ \S/.test(text(f)));
   assert.deepEqual(bare, []);
 });
 
 test("nothing is imported from outside the repo, and there are no npm dependencies", () => {
   const outside = [];
-  for (const f of [...code, ...tests]) {
+  for (const f of [...code, ...tests, ...modules]) {
     for (const m of text(f).matchAll(/(?:from\s+|import\s*\(\s*)["']([^"']+)["']/g)) {
       const spec = m[1];
       if (spec.startsWith("node:")) continue;

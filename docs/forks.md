@@ -42,8 +42,8 @@ Two lines of work on the same files make merge conflicts, so the design keeps th
   `src/`.
 - **Indexing.** A fork lists its modules in `modules/INDEX.md`, never in the top `INDEX.md`, so neither side's index
   edits collide. `tests/index.test.mjs` checks both indexes, and holds modules to the same budgets as `src/`.
-- **Status.** This is the next thing built upstream, so the seed has it before Pandora forks. Until then,
-  `modules/` is reserved.
+- **Status.** Built in 0.2.0: `src/modules/loader.mjs`, with `modules/README.md` showing how to write a module.
+  `GET /hearth/modules` lists what loaded and what didn't, with the reason.
 
 **Upstream changes stay small and announced.**
 

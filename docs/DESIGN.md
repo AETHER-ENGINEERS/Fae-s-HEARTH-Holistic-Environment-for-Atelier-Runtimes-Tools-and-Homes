@@ -129,6 +129,8 @@ src/tune/runners/          mlx.mjs (Mac), peft.mjs (PC)
 src/tools/                 call.mjs, shell.mjs
 src/mcp/                   http-bridge.mjs (stdio MCP servers over streamable HTTP)
 src/events/                sse.mjs
+src/modules/              ★ loader.mjs: the extension point (0.2.0)
+modules/                 ★ a fork's own modules; upstream ships only README.md and INDEX.md
 clients/android/           network_security_config.xml (template)
 docs/                    ★ DESIGN.md, backup-and-tuning.md, network.md
 tests/                   ★ one test file per feature file, plus index.test.mjs
@@ -173,7 +175,7 @@ them, never exports them, and never logs them, as `host/backup.cjs` already prom
 
 ### Then, in this order
 
-0. The module extension point (`docs/forks.md`), before Pandora forks the seed.
+0. ✔ The module extension point (`docs/forks.md`), before Pandora forks the seed (0.2.0).
 1. Backup import and export with trajectories (`docs/backup-and-tuning.md`), plus the pandora-dee PR. That PR has two parts:
    - **Export:** the browser's "Include trajectories" toggle, and `@traj/` lines in `backupStream`.
    - **Import:** `readBackupLines` routes `@traj/` and `@xdc/` records into their databases.
