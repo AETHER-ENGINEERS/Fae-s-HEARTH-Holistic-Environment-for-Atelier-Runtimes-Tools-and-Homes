@@ -9,6 +9,7 @@ This design is in three files, each small enough to read whole:
 - this one: the requirements, extract-or-fresh, the layout and budgets, the build order and the test plan;
 - `docs/backup-and-tuning.md`: backups with trajectories (parity), and fine-tuning on the house hardware;
 - `docs/network.md`: the SEASIDE mount and the routes, Windows and Mac rules, cleartext, and trust.
+- `docs/forks.md`: the ecosystem goal, the upstream → Box fork workflow, modules as the extension point, and sync.
 
 ## 1. The six requirements, and where each is answered
 
@@ -172,6 +173,7 @@ them, never exports them, and never logs them, as `host/backup.cjs` already prom
 
 ### Then, in this order
 
+0. The module extension point (`docs/forks.md`), before Pandora forks the seed.
 1. Backup import and export with trajectories (`docs/backup-and-tuning.md`), plus the pandora-dee PR. That PR has two parts:
    - **Export:** the browser's "Include trajectories" toggle, and `@traj/` lines in `backupStream`.
    - **Import:** `readBackupLines` routes `@traj/` and `@xdc/` records into their databases.

@@ -62,11 +62,13 @@ in `docs/DESIGN.md` §9, not here.
 | `docs/DESIGN.md` | The design: requirements, layout and budgets, build order, test plan. |
 | `docs/backup-and-tuning.md` | Backups with trajectories (parity), and fine-tuning on the house hardware. |
 | `docs/network.md` | The SEASIDE mount, the routes, Windows/Mac rules, cleartext and the three ways in, trust. |
+| `docs/forks.md` | The ecosystem goal, the upstream → Box fork workflow, modules as the extension point, the sync flow. |
 | `PARITY.md` | pandora-dee `host/` features → HEARTH files → status. |
 
 ## Rules for changing HEARTH
 
-- A new feature is a new folder or file under `src/`, listed here, with its own test file.
+- A new feature is a new folder or file under `src/`, listed here, with its own test file. A fork's own features
+  go in `modules/` instead (`docs/forks.md`), so syncing with upstream stays clean.
 - A file nearing 12 KB is split by feature, not by line count.
 - A file ported from pandora-dee `host/` says so in its header: `Harvested from pandora-dee host/<file> @ <commit>`,
   and gets a row in `PARITY.md`.
