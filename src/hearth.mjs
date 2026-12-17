@@ -30,6 +30,7 @@ import { createLog } from "./homes/log.mjs";
 import { createMcpRoutes } from "./mcp/routes.mjs";
 import { createBus } from "./events/bus.mjs";
 import { caRoute } from "./net/ca.mjs";
+import { createTuneRoutes } from "./tune/routes.mjs";
 import { createEventRoutes } from "./events/routes.mjs";
 import { loadModules, moduleFolders } from "./modules/loader.mjs";
 
@@ -37,7 +38,7 @@ const REPO_MODULES = fileURLToPath(new URL("../modules/", import.meta.url));
 
 export const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
-export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, modulesDir = REPO_MODULES } = {}) {
+export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, modulesDir = REPO_MODULES, machine } = {}) {
   if (!root) throw new Error("createHearth needs a root folder for the homes.");
   root = path.resolve(root);
   fs.mkdirSync(path.join(root, ".hearth"), { recursive: true });
@@ -67,6 +68,7 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
     ...createToolRoutes({ moduleTools: tools, hands, log }),
     ...mcp.routes,
     ...events.routes,
+    ...createTuneRoutes({ hands, ...(machine ? { machine } : {}) }),
   };
   let route = createRouter(core);
 
