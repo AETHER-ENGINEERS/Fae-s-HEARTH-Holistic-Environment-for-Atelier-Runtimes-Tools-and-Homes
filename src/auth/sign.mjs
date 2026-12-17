@@ -12,13 +12,13 @@ export const WINDOW_SECONDS = 300;
 
 const sha256hex = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 const hmac = (secret, text) => crypto.createHmac("sha256", secret).update(text).digest("base64url");
-const canonical = ({ method, path, ts, nonce, body }) =>
-  [String(method).toUpperCase(), path, ts, nonce, sha256hex(body || Buffer.alloc(0))].join("\n");
+const canonical = ({ method, path, ts, nonce, body, bodyHash }) =>
+  [String(method).toUpperCase(), path, ts, nonce, bodyHash || sha256hex(body || Buffer.alloc(0))].join("\n");
 
 /** The Authorization header for a request (used by clients and tests). */
-export function signRequest({ id, secret, method, path, body, ts = Math.floor(Date.now() / 1000), nonce }) {
+export function signRequest({ id, secret, method, path, body, bodyHash, ts = Math.floor(Date.now() / 1000), nonce }) {
   nonce ||= crypto.randomBytes(12).toString("base64url");
-  const sig = hmac(secret, canonical({ method, path, ts, nonce, body }));
+  const sig = hmac(secret, canonical({ method, path, ts, nonce, body, bodyHash }));
   return `HEARTH-HMAC id=${id},ts=${ts},nonce=${nonce},sig=${sig}`;
 }
 
@@ -51,11 +51,15 @@ function parseSigned(value) {
   return fields;
 }
 
+/** The SHA-256 of some bytes, as hex: what a streamed upload names in X-Hearth-Body-Sha256 and is signed over. */
+export const bodySha256 = sha256hex;
+
 /**
  * The device a request comes from, or null when it carries no key at all.
+ * A streamed upload (a backup) is signed over `bodyHash`, the hash it names; the route checks the bytes against it.
  * Throws 401 for a key that is wrong, old, replayed, or sent in the clear.
  */
-export function deviceFor({ req, body, devices, nonces, isPrivate, now = Math.floor(Date.now() / 1000) }) {
+export function deviceFor({ req, body, bodyHash, devices, nonces, isPrivate, now = Math.floor(Date.now() / 1000) }) {
   const header = String(req.headers.authorization || "");
   if (!header) return null;
   const bad = (why) => new HearthError(401, why);
@@ -74,7 +78,7 @@ export function deviceFor({ req, body, devices, nonces, isPrivate, now = Math.fl
   const device = devices.get(f.id);
   if (!device) throw bad("That device isn't known here. Pair the device again.");
   const path = req.url || "/";
-  const want = hmac(device.secret, canonical({ method: req.method, path, ts: f.ts, nonce: f.nonce, body }));
+  const want = hmac(device.secret, canonical({ method: req.method, path, ts: f.ts, nonce: f.nonce, body, bodyHash }));
   if (!same(want, f.sig)) throw bad("The signature doesn't match this request.");
   if (!nonces.take(`${f.id}:${f.nonce}`, now)) throw bad("This signed request was already used once.");
   return device;

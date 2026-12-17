@@ -12,13 +12,14 @@ xdc apps (`docs/backup-and-tuning.md`). Those rows are at the top.
 
 ## Backup parity
 
-- [ ] Backup import: the line format (`readBackupLines`), plain, gzip and the encrypted envelope (`host/backup.cjs`)
-  → `src/backup/lines-read.mjs`, `import.mjs`
-- [ ] Backup export, with toggles for trajectories and xdc → `src/backup/lines-write.mjs`, `export.mjs`
-- [ ] Keys apart: the person's keys only with "include keys", into write-only files; hers never touched
-  (`host/backup.cjs` herKeys) → `src/backup/secrets.mjs`
-- [ ] Trajectory store and ratings → `src/traj/`
-- [ ] Round-trip test: import, then export, gives the same backup
+- [x] Backup import: the line format (`readBackupLines`), plain, gzip and the encrypted envelope (`host/backup.cjs`)
+  → `src/backup/lines-read.mjs`, `decode.mjs`, `import.mjs`, `apply.mjs` (0.3.0), with undo
+- [x] Backup export, with toggles for trajectories and xdc → `src/backup/lines-write.mjs`, `export.mjs` (0.3.0)
+- [x] Keys apart: the person's keys only with "include keys", into write-only files; hers never touched
+  (`host/backup.cjs` herKeys) → `src/backup/secrets.mjs` (0.3.0)
+- [x] Trajectory store and ratings → `src/traj/store.mjs` (0.3.0; its own routes come next)
+- [x] Round-trip test: import, then export, gives the same backup (`tests/backup-routes.test.mjs`)
+- [ ] The Atelier writes and reads `@traj/` and `@xdc/` records (a pandora-dee PR)
 
 ## The home host's features
 
@@ -28,7 +29,7 @@ xdc apps (`docs/backup-and-tuning.md`). Those rows are at the top.
 | `pair_device.cjs`, `devices.cjs` | PIN pairing, per-device keys | `src/auth/` | ◐ device keys and signing in; PIN pairing next |
 | `addresses.cjs`, `discovery.cjs` | Where the host can be reached; finding it on the LAN | `src/net/` | ◐ `hello` says how a client came in |
 | `separate.cjs`, `places.cjs`, `resident_main.cjs` | Many residents, each walled in her own home | `src/homes/` | ◐ homes and walls; a process per resident later |
-| `backup.cjs` | The Atelier's backup in and out | `src/backup/` | planned (next) |
+| `backup.cjs` | The Atelier's backup in and out | `src/backup/` | ✔ 0.3.0 |
 | `shell.cjs`, `shell_node_child.cjs`, `shell_fallback.js` | Her shell | `src/tools/shell.mjs` | planned |
 | `mcp_client.cjs` | MCP servers as children | `src/mcp/` | planned |
 | `tool_router.cjs`, `her_tools.cjs`, `atelier_tools.cjs`, `bridge_tools.cjs` | Her tools | `src/tools/` | planned |
