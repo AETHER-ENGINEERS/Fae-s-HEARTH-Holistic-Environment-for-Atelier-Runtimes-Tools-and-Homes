@@ -14,13 +14,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRouter } from "./http/router.mjs";
 import { parseJson, readBody } from "./http/body.mjs";
-import { fail, HearthError, send } from "./http/respond.mjs";
+import { fail, HearthError, send, streamOut } from "./http/respond.mjs";
 import { createDevices } from "./auth/devices.mjs";
 import { createNonces, deviceFor } from "./auth/sign.mjs";
 import { loopbackOwner, ownerFor } from "./auth/local.mjs";
 import { createHomes } from "./homes/registry.mjs";
 import { hello, isPrivate, via } from "./net/hello.mjs";
 import { vaultRoutes } from "./vault/routes.mjs";
+import { backupRoutes } from "./backup/routes.mjs";
 import { loadModules, moduleFolders } from "./modules/loader.mjs";
 
 const REPO_MODULES = fileURLToPath(new URL("../modules/", import.meta.url));
@@ -45,6 +46,7 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
     "GET /hello": { open: true, run: ({ way, who }) => hello({ version: VERSION, way, who, homes: homes.list() }) },
     "GET /modules": { home: false, run: listModules },
     ...vaultRoutes,
+    ...backupRoutes,
   };
   let route = createRouter(core);
 
@@ -69,8 +71,8 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
   })();
 
   /** Who is asking: { kind: "owner" }, { kind: "device", device }, or null. */
-  async function identify(req, bytes, way) {
-    const device = deviceFor({ req, body: bytes, devices, nonces, isPrivate: isPrivate(way) });
+  async function identify(req, bytes, way, bodyHash) {
+    const device = deviceFor({ req, body: bytes, bodyHash, devices, nonces, isPrivate: isPrivate(way) });
     if (device) return { kind: "device", device };
     if (await ownerFor(req, trust)) return { kind: "owner" };
     return null;
@@ -85,14 +87,21 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
       const found = route(req.method, sub);
       if (!found) throw new HearthError(404, `HEARTH has no ${sub}.`);
       if (found === "method") throw new HearthError(405, `${sub} doesn't take ${req.method}.`);
-      const bytes = req.method === "GET" || req.method === "HEAD" ? Buffer.alloc(0) : await readBody(req);
+      // a raw route (an upload) reads its own body, as a stream; it is signed over the hash it names
+      const raw = Boolean(found.raw);
+      const bytes = raw || req.method === "GET" || req.method === "HEAD" ? Buffer.alloc(0) : await readBody(req);
+      const bodyHash = raw ? String(req.headers["x-hearth-body-sha256"] || "") || undefined : undefined;
       const way = via(req);
       // an open route (hello) answers a client with a bad key too: it is how that client learns it must pair again
-      const who = found.open ? await identify(req, bytes, way).catch(() => null) : await identify(req, bytes, way);
+      const who = found.open ? await identify(req, bytes, way).catch(() => null) : await identify(req, bytes, way, bodyHash);
       if (!who && !found.open) throw new HearthError(401, "HEARTH lets in its own house and paired devices. Pair this device first.");
-      const body = parseJson(bytes);
+      if (found.owner && who.kind !== "owner") throw new HearthError(403, "Only the house owner may do this, on the host itself.");
+      // a raw route's and a GET's parameters are in the query; everything else sends JSON
+      const body = raw || req.method === "GET" ? Object.fromEntries(url.searchParams) : parseJson(bytes);
       const home = found.open || found.home === false ? null : homes.enter(who, body.home);
-      send(res, 200, await found.run({ req, body, who, way, home }));
+      const out = await found.run({ req, body, who, way, home, root, bodyHash });
+      if (out && out.stream) return await streamOut(res, out), true;
+      send(res, 200, out);
     } catch (err) {
       fail(res, err);
     }

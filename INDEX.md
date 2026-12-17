@@ -35,6 +35,24 @@ in `docs/DESIGN.md` §9, not here.
 |---|---|
 | `src/homes/registry.mjs` | One folder per resident; the walls (a device enters only its own home). |
 
+## Backups: parity (docs/backup-and-tuning.md)
+
+| File | What it is |
+|---|---|
+| `src/backup/routes.mjs` | `POST /hearth/backup/import` (preview), `/apply`, `/undo`, `GET /imports`, `POST /export`. |
+| `src/backup/lines-read.mjs` | Reading the Atelier's line format as it streams (and the old one-object format). |
+| `src/backup/lines-write.mjs` | Writing the line format, exactly as the page's backupStream. |
+| `src/backup/decode.mjs` | Plain, gzip, or the encrypted envelope of a scheduled backup. |
+| `src/backup/import.mjs` | Staging an upload (hash checked), the cleaned walk through a backup, the preview. |
+| `src/backup/apply.mjs` | Apply (full replaces, config merges; what was there kept) and undo; trajectories only ever added. |
+| `src/backup/export.mjs` | A home as a backup file, with toggles for trajectories and webxdc records. |
+| `src/backup/secrets.mjs` | Keys kept apart: the person's to `keys/`, hers never touched (harvested from host/backup.cjs). |
+| `src/backup/migrate.mjs` | Jade Vault paths → Pandora's (harvested from the page's migrate.js). |
+| `src/backup/move.mjs` | Moving aside and back without deleting, around her keys' places. |
+| `src/homes/store.mjs` | A home's settings, storage, and records (`db/`, `xdc/`) on disk. |
+| `src/traj/store.mjs` | Her trajectories: monthly JSONL, one run per id, ratings as an append log. |
+| `src/vault/bulk.mjs` | Writing many vault files into a fresh folder (an import), stand-ins remembered per folder. |
+
 ## Modules: the extension point
 
 | File | What it is |
@@ -65,6 +83,8 @@ in `docs/DESIGN.md` §9, not here.
 | `tests/fixtures/modules/echo/module.mjs` | A test module that works. |
 | `tests/fixtures/modules/bad-name/module.mjs` | A test module with a name the core keeps (left out). |
 | `tests/fixtures/modules/broken-start/module.mjs` | A test module whose start() fails (left out). |
+| `tests/backup-format.test.mjs` | `src/backup/lines-read.mjs`, `lines-write.mjs`, `decode.mjs`, `migrate.mjs`, `secrets.mjs` |
+| `tests/backup-routes.test.mjs` | The backup routes end to end: round trip, toggles, keys, her keys' places, undo, owner only. |
 | `tests/helpers.mjs` | Temporary folders and a small HTTP client for the tests. |
 
 ## Docs

@@ -27,3 +27,22 @@ export function fail(res, err) {
   console.error("[hearth]", err);
   return send(res, 500, { error: "Something went wrong in HEARTH. The details are in its log." });
 }
+
+/**
+ * Send a long answer as it is made: `out.stream` is an async iterable of strings or Buffers (a backup file, for one).
+ * Once the first piece is out the status can't change, so a failure after that ends the answer early.
+ */
+export async function streamOut(res, out) {
+  const head = { "Content-Type": out.type || "application/octet-stream", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+  if (out.filename) head["Content-Disposition"] = `attachment; filename="${String(out.filename).replace(/["\\\r\n]/g, "_")}"`;
+  res.writeHead(200, head);
+  try {
+    for await (const piece of out.stream) {
+      if (!res.write(piece)) await new Promise((r) => res.once("drain", r));
+    }
+    res.end();
+  } catch (err) {
+    console.error("[hearth] stream", err);
+    res.destroy(err);
+  }
+}

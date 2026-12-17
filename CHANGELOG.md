@@ -3,6 +3,19 @@
 A line here for every change a fork or a mount must know about: the module contract (`modules/README.md`), the
 handler's inputs (`createHearth`), or the routes' shapes. Newest first.
 
+## 0.3.0 (2026-12-17)
+
+- **Backups, for parity.** `POST /hearth/backup/import` takes the Atelier's backup file (the line format, the old
+  one-object format, gzip, or an encrypted envelope) and answers a preview. `/apply` replaces (full) or merges
+  (config), and keeps what was there; `/undo` goes back. `GET /backup/imports` lists them. `POST /backup/export`
+  writes the home out in the same format.
+  - Trajectories and webxdc records travel inside `db` as `@traj/<id>` and `@xdc/<key>`, with toggles on export.
+  - The person's keys go to `keys/atelier-keys.json` and are never exported. Her own keys' places are never touched.
+  - Only the house owner may import.
+- **New in a home:** `settings.json`, `storage.json`, `db/`, `xdc/`, `traj/`, `keys/`.
+- **Routes:** a route may be `raw` (it reads its own body; a signed upload names its hash in `X-Hearth-Body-Sha256`)
+  or `owner` (house owner only), and may answer a stream. GET routes take their parameters from the query.
+
 ## 0.2.0 (2026-12-17)
 
 - **Modules, the extension point.** Every folder under `modules/` that has a `module.mjs` loads, and so does each
