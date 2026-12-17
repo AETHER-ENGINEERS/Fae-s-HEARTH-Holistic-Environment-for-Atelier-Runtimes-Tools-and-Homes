@@ -3,6 +3,31 @@
 A line here for every change a fork or a mount must know about: the module contract (`modules/README.md`), the
 handler's inputs (`createHearth`), or the routes' shapes. Newest first.
 
+## 0.7.0 (2026-12-17)
+
+- **Live changes, for sync.** Each home's vault is watched, and every change is numbered: HEARTH's own writes, and
+  anything changed on disk by her shell, her programs or a person.
+  - `GET /hearth/events` is Server-Sent Events, resumable from `Last-Event-ID`.
+  - `GET /hearth/vault/changes?since=` is for clients that poll.
+  - `GET /hearth/vault/manifest` gives the whole vault for a first sync, with the `seq` to follow from.
+  - `resync` is told when a client fell too far behind, and after a backup is brought in or undone.
+- `POST /hearth/vault/mkdir`, `/move` and `/delete`. Delete moves into the home's `trash/<when>/`, never gone. Her
+  keys' places are never moved or deleted this way.
+- Routes get `events` in their context.
+
+## 0.6.0 (2026-12-17)
+
+- **MCP servers, shared.** Any MCP client adds `/hearth/mcp/<server>` as a tool server (streamable HTTP) and sees the
+  same tools as every other client. `GET /hearth/mcp` lists the servers.
+  - The house's stdio servers come from `<root>/.hearth/mcp.json` and are shared with everyone HEARTH lets in, one
+    process for the whole house.
+  - A home's own stdio servers come from `/Pandora/mcp.json` in her vault and run in her vault. A device needs her
+    home's hands for them.
+  - HEARTH initializes each server once and answers every client's `initialize` from that. Request ids are mapped, so
+    clients never collide. Batches work. There is no server-to-client stream yet (GET answers 405).
+- **Routes:** a `"/*"` route answers a whole subtree (with `rest`). A `bytes` route gets its body as it came (any
+  JSON, signed as usual). A route may answer with its own status and headers (`reply`).
+
 ## 0.5.0 (2026-12-17)
 
 - **One door for her tools.** `POST /hearth/tool/call` `{ tool, args }` runs any tool HEARTH has, for the asker's

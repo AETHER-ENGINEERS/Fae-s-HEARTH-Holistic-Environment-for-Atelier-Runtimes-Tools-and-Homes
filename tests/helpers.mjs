@@ -9,7 +9,8 @@ import { after } from "node:test";
 /** A fresh temporary folder, removed when the test file ends. */
 export function tempDir(label = "hearth") {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `${label}-`));
-  after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  // retries: on Windows a folder stays busy for a moment after a program that ran in it is stopped
+  after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   return dir;
 }
 
