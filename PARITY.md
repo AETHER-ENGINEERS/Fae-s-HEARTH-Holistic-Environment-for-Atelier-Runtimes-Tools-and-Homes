@@ -20,7 +20,8 @@ xdc apps (`docs/backup-and-tuning.md`). Those rows are at the top.
 - [x] Trajectory store and ratings → `src/traj/store.mjs` (0.3.0), and its routes: put, rate, stats, export as
   OpenAI or ShareGPT JSONL → `src/traj/routes.mjs`, `formats.mjs` (0.4.0)
 - [x] Round-trip test: import, then export, gives the same backup (`tests/backup-routes.test.mjs`)
-- [ ] The Atelier writes and reads `@traj/` and `@xdc/` records (a pandora-dee PR)
+- [ ] The Atelier writes and reads `@traj/` and `@xdc/` records (pandora-dee #125, open)
+- [x] Fine-tuning from her trajectories: curate, dataset, plan per machine, run, her verdict → `src/tune/` (0.9.0)
 
 ## The home host's features
 
@@ -28,7 +29,7 @@ xdc apps (`docs/backup-and-tuning.md`). Those rows are at the top.
 |---|---|---|---|
 | `vault_fs.cjs`, `vault_api.cjs` | Her vault as a real folder, and its API | `src/vault/` | ✔ read, write, list, manifest, watch (0.7.0); search to come |
 | `pair_device.cjs`, `devices.cjs` | PIN pairing, per-device keys | `src/auth/` | ◐ device keys and signing in; PIN pairing next |
-| `addresses.cjs`, `discovery.cjs` | Where the host can be reached; finding it on the LAN | `src/net/` | ◐ `hello` says how a client came in |
+| `addresses.cjs`, `discovery.cjs` | Where the host can be reached; finding it on the LAN | `src/net/` | ◐ `hello` says how a client came in; the house certificate for HTTPS on the LAN (0.8.0); discovery to come |
 | `separate.cjs`, `places.cjs`, `resident_main.cjs` | Many residents, each walled in her own home | `src/homes/` | ◐ homes and walls; a process per resident later |
 | `backup.cjs` | The Atelier's backup in and out | `src/backup/` | ✔ 0.3.0 |
 | `home_host.cjs` host_shell | The host's real shell, only in her hands | `src/tools/shell.mjs`, `hands.mjs`, `call.mjs` | ✔ 0.5.0 |

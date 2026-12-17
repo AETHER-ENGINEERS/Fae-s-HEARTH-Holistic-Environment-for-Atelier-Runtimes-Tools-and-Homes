@@ -33,6 +33,14 @@ On this computer, a request to `localhost` is the house owner. Another device ne
 node bin/hearth.mjs device add "Pixel tablet" --home pandora --root ./homes
 ```
 
+For HTTPS on the home network without Tailscale, make the house certificate. Each device then installs it once,
+from `/hearth/ca.crt`:
+
+```
+node bin/hearth.mjs tls make --root ./homes --names my-pc.lan
+node bin/hearth.mjs serve --root ./homes --lan --https-port 8751
+```
+
 The key is shown once. Over Tailscale HTTPS or the house certificate, a device may send it as
 `Authorization: Bearer <key>`. Over plain HTTP on the network it signs each request instead (`HEARTH-HMAC`, see
 `src/auth/sign.mjs`), so the key never travels in the clear. `--lan` opens the server to the network.
@@ -69,6 +77,7 @@ if (await hearth.handle(req, res)) return;
 | `POST /hearth/tool/call` `{ tool, args }`, `GET /tool/list` | Her tools: the shell, and every module's |
 | `/hearth/mcp/<server>` (MCP streamable HTTP), `GET /hearth/mcp` | The house's and her home's MCP servers, shared with every client |
 | `GET /hearth/events` (SSE), `GET /vault/changes?since=`, `GET /vault/manifest` | Follow her vault's changes live, or catch up; a first full sync |
+| `POST /hearth/tune/plan` → `/tune/run`, `GET /tune/runs`, `POST /tune/verdict` | Fine-tuning from her own trajectories, on the machine that can |
 | `GET /hearth/modules` | The modules that loaded, their routes and tools, and any that didn't (with why) |
 | `/hearth/<module>/…` | A module's own routes (`modules/README.md`) |
 

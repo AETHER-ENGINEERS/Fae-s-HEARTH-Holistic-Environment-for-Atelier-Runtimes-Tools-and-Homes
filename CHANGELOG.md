@@ -3,6 +3,31 @@
 A line here for every change a fork or a mount must know about: the module contract (`modules/README.md`), the
 handler's inputs (`createHearth`), or the routes' shapes. Newest first.
 
+## 0.9.0 (2026-12-17)
+
+- **Fine-tuning from her trajectories**, built in (`docs/backup-and-tuning.md`).
+  - `POST /hearth/tune/plan` `{ base, sizeB }`:
+    - curates her runs: the Atelier's filters, her provider choice, duplicates kept once, and keys, addresses and
+      this computer's names hidden;
+    - writes `train.jsonl` and `valid.jsonl`, split by session, with long runs split at user turns;
+    - picks the recipe this machine can really run (MLX on Apple silicon; fp32 LoRA of ≤1.5B on Pascal; PEFT on newer
+      NVIDIA), and writes the plan.
+  - `POST /tune/run` starts the trainer. It needs the home's hands.
+  - `GET /tune/runs` lists the cards: what went in, status, validation loss.
+  - `POST /tune/verdict` records her `adopt` or `decline`. An adapter is offered, never switched on for her.
+  - The trainers are Python, in their own environment: `HEARTH_TUNE_PYTHON`, or `.hearth/tune.json`.
+- `createHearth({ machine })`: describe the machine (for tests, or to plan for another machine).
+
+## 0.8.0 (2026-12-17)
+
+- **The house certificate** (way B in `docs/network.md`): `hearth tls make` makes a house CA and this host's HTTPS
+  certificate, for `localhost`, `127.0.0.1`, its LAN addresses and any `--names`, valid 825 days. Remaking keeps the
+  CA, so devices keep trusting the host. Keys come from Node's crypto; openssl (Git for Windows', the Mac's, or
+  Linux's) only signs.
+- Devices install the CA once from `GET /hearth/ca.crt` (open). `hearth serve --https-port 8751` serves HTTPS
+  beside HTTP, and such connections count as private (`via: "tls"`). For SEASIDE, see its `"https": true`.
+- `clients/android/network_security_config.xml`: the template for HEARTH's Android clients.
+
 ## 0.7.0 (2026-12-17)
 
 - **Live changes, for sync.** Each home's vault is watched, and every change is numbered: HEARTH's own writes, and

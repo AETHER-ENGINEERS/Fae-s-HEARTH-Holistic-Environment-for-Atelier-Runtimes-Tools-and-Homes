@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HEARTH's Android clients (docs/network.md, "Android"). Copy to app/src/main/res/xml/ and name it in the manifest:
+     <application android:networkSecurityConfig="@xml/network_security_config" ...>
+     - Way A (Tailscale HTTPS) needs nothing: its certificates are public ones.
+     - Way B (the house certificate): "user" trusts the house CA once it is installed on the phone
+       (Settings → Security → Encryption & credentials → Install a certificate → CA certificate, from /hearth/ca.crt).
+       A household may also build its CA in as a raw resource from a gitignored file: never in a public build.
+     - Way C (plain HTTP on the LAN): a LAN address can't be listed by range, so cleartext is allowed in base-config.
+       HEARTH then requires signed requests (HEARTH-HMAC) and never takes a key this way. -->
+<network-security-config>
+  <base-config cleartextTrafficPermitted="true">
+    <trust-anchors>
+      <certificates src="system" />
+      <certificates src="user" />
+    </trust-anchors>
+  </base-config>
+</network-security-config>
