@@ -1,0 +1,4 @@
+node_modules/
+hearth-homes/
+*.log
+.DS_Store

@@ -1,0 +1,14 @@
+{
+  "name": "fae-s-hearth",
+  "version": "0.1.0",
+  "description": "HEARTH: Fae's Holistic Environment for Atelier Runtimes, Tools, and Homes. Pandora Dee Fae's disk-native Atelier home, mounted in SEASIDE at /hearth/* or run on its own.",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "exports": "./src/hearth.mjs",
+  "bin": { "hearth": "bin/hearth.mjs" },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node bin/hearth.mjs serve",
+    "test": "node --test \"tests/**/*.test.mjs\""
+  }
+}

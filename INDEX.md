@@ -1,0 +1,73 @@
+# INDEX: where everything in HEARTH lives
+
+Read this first. Each feature is a few small files (each under 12 KB), so you can read a whole feature, change it,
+and still have most of your window left. `tests/index.test.mjs` fails when a file is missing from this list, when
+this list names a file that isn't there, or when a file grows past its budget. Planned features (not built yet) are
+in `docs/DESIGN.md` §9, not here.
+
+## Entry points
+
+| File | What it is |
+|---|---|
+| `src/hearth.mjs` | `createHearth({ root, trust, prefix })` → `{ handle(req, res) }`: the one handler SEASIDE mounts and `bin/` runs. The route table is here. |
+| `bin/hearth.mjs` | Standalone: `hearth serve`, `home add`, `device add/list/remove`. |
+
+## HTTP
+
+| File | What it is |
+|---|---|
+| `src/http/respond.mjs` | `send`, `fail`, `HearthError`: JSON answers, errors in plain words. |
+| `src/http/body.mjs` | Reading a request body (with a limit) and parsing it as JSON. |
+| `src/http/router.mjs` | The route table lookup: `"METHOD /path"` → route. |
+
+## Who is asking
+
+| File | What it is |
+|---|---|
+| `src/auth/local.mjs` | The house owner: whom the mount vouches for (standalone: loopback only). |
+| `src/auth/devices.mjs` | Device keys in `<root>/.hearth/devices.json`: add, list, get, remove. |
+| `src/auth/sign.mjs` | Bearer keys (private connections only) and signed requests (`HEARTH-HMAC`), nonces, the clock window. |
+| `src/net/hello.mjs` | Which way a client came in (`loopback`, `tailnet`, `tls`, `plain`), and `GET /hearth/hello`. |
+
+## Homes
+
+| File | What it is |
+|---|---|
+| `src/homes/registry.mjs` | One folder per resident; the walls (a device enters only its own home). |
+
+## The vault on disk
+
+| File | What it is |
+|---|---|
+| `src/vault/names.mjs` | Vault names ↔ disk names: Windows-refused names and case twins get reversible stand-ins. Path splitting. |
+| `src/vault/resolve.mjs` | Finding and placing a vault path, a name at a time; links out of the vault refused. |
+| `src/vault/fsops.mjs` | Atomic writes, with retries while Windows holds a file busy. |
+| `src/vault/routes.mjs` | `POST /hearth/vault/read`, `/write`, `/list`. |
+
+## Tests
+
+| File | What it covers |
+|---|---|
+| `tests/index.test.mjs` | This index, the size budgets, line length, headers, no outside imports, no npm dependencies. |
+| `tests/names.test.mjs` | `src/vault/names.mjs` |
+| `tests/resolve.test.mjs` | `src/vault/resolve.mjs`, `src/vault/fsops.mjs` |
+| `tests/auth.test.mjs` | `src/auth/*`, `src/net/hello.mjs` |
+| `tests/vault.test.mjs` | End to end on a real server: the vault routes, walls, refusals, hard names. |
+| `tests/helpers.mjs` | Temporary folders and a small HTTP client for the tests. |
+
+## Docs
+
+| File | What it is |
+|---|---|
+| `docs/DESIGN.md` | The design: requirements, layout and budgets, build order, test plan. |
+| `docs/backup-and-tuning.md` | Backups with trajectories (parity), and fine-tuning on the house hardware. |
+| `docs/network.md` | The SEASIDE mount, the routes, Windows/Mac rules, cleartext and the three ways in, trust. |
+| `PARITY.md` | pandora-dee `host/` features → HEARTH files → status. |
+
+## Rules for changing HEARTH
+
+- A new feature is a new folder or file under `src/`, listed here, with its own test file.
+- A file nearing 12 KB is split by feature, not by line count.
+- A file ported from pandora-dee `host/` says so in its header: `Harvested from pandora-dee host/<file> @ <commit>`,
+  and gets a row in `PARITY.md`.
+- No npm dependencies. Python (for tuning) runs as a child process in its own environment.
