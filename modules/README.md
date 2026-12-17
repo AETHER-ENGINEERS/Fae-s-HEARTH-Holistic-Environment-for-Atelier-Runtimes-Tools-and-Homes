@@ -19,7 +19,8 @@ export default {
   },
   tools: {
     // for tool calls, listed as "sketchbook.add"
-    add: { description: "Add a sketch", run: async (args, ctx) => ({ ok: true }) },
+    add: { description: "Add a sketch", inputSchema: { type: "object" }, run: async (args, ctx) => ({ ok: true }) },
+    // hands: true marks a tool that acts on the host itself; a home's devices need its hands on (POST /hearth/tool/hands)
   },
   async start({ root, homes, log }) {},  // once, when HEARTH starts (a throw leaves the module out, and says why)
   async stop() {},                       // when HEARTH closes
