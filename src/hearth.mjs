@@ -14,14 +14,22 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRouter } from "./http/router.mjs";
 import { parseJson, readBody } from "./http/body.mjs";
-import { fail, HearthError, send, streamOut } from "./http/respond.mjs";
+import { fail, HearthError, send, sendReply, streamOut } from "./http/respond.mjs";
 import { createDevices } from "./auth/devices.mjs";
 import { createNonces, deviceFor } from "./auth/sign.mjs";
 import { loopbackOwner, ownerFor } from "./auth/local.mjs";
 import { createHomes } from "./homes/registry.mjs";
 import { hello, isPrivate, via } from "./net/hello.mjs";
 import { vaultRoutes } from "./vault/routes.mjs";
+import { changeRoutes } from "./vault/changes.mjs";
 import { backupRoutes } from "./backup/routes.mjs";
+import { trajRoutes } from "./traj/routes.mjs";
+import { createToolRoutes } from "./tools/call.mjs";
+import { createHands } from "./tools/hands.mjs";
+import { createLog } from "./homes/log.mjs";
+import { createMcpRoutes } from "./mcp/routes.mjs";
+import { createBus } from "./events/bus.mjs";
+import { createEventRoutes } from "./events/routes.mjs";
 import { loadModules, moduleFolders } from "./modules/loader.mjs";
 
 const REPO_MODULES = fileURLToPath(new URL("../modules/", import.meta.url));
@@ -37,7 +45,12 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
   const homes = createHomes(root);
 
   const modules = { loaded: [], failed: [] };
-  const tools = new Map();
+  const tools = new Map(); // the modules' tools, "<module>.<tool>"
+  const hands = createHands(root);
+  const log = createLog(root);
+  const mcp = createMcpRoutes({ root, hands, log });
+  const bus = createBus();
+  const events = createEventRoutes({ bus });
   const listModules = () => ({
     modules: modules.loaded.map((m) => ({ name: m.name, routes: Object.keys(m.routes), tools: Object.keys(m.tools) })),
     failed: modules.failed,
@@ -46,7 +59,12 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
     "GET /hello": { open: true, run: ({ way, who }) => hello({ version: VERSION, way, who, homes: homes.list() }) },
     "GET /modules": { home: false, run: listModules },
     ...vaultRoutes,
+    ...changeRoutes,
     ...backupRoutes,
+    ...trajRoutes,
+    ...createToolRoutes({ moduleTools: tools, hands, log }),
+    ...mcp.routes,
+    ...events.routes,
   };
   let route = createRouter(core);
 
@@ -96,11 +114,13 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
       const who = found.open ? await identify(req, bytes, way).catch(() => null) : await identify(req, bytes, way, bodyHash);
       if (!who && !found.open) throw new HearthError(401, "HEARTH lets in its own house and paired devices. Pair this device first.");
       if (found.owner && who.kind !== "owner") throw new HearthError(403, "Only the house owner may do this, on the host itself.");
-      // a raw route's and a GET's parameters are in the query; everything else sends JSON
-      const body = raw || req.method === "GET" ? Object.fromEntries(url.searchParams) : parseJson(bytes);
+      // a raw route's, a GET's, and a bytes route's parameters are in the query; everything else sends a JSON object
+      const fromQuery = raw || req.method === "GET" || found.bytes;
+      const body = fromQuery ? Object.fromEntries(url.searchParams) : parseJson(bytes);
       const home = found.open || found.home === false ? null : homes.enter(who, body.home);
-      const out = await found.run({ req, body, who, way, home, root, bodyHash });
+      const out = await found.run({ req, body, bytes, who, way, home, root, bodyHash, rest: found.rest, events });
       if (out && out.stream) return await streamOut(res, out), true;
+      if (out && out.reply) return sendReply(res, out.reply), true;
       send(res, 200, out);
     } catch (err) {
       fail(res, err);
@@ -110,8 +130,10 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
 
   async function close() {
     await ready;
+    mcp.close();
+    events.close();
     for (const m of modules.loaded) await Promise.resolve(m.stop?.()).catch(() => {});
   }
 
-  return { handle, ready, devices, homes, tools, modules: listModules, root, prefix, close };
+  return { handle, ready, devices, homes, tools, hands, log, bus, modules: listModules, root, prefix, close };
 }

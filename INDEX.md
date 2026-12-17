@@ -18,7 +18,7 @@ in `docs/DESIGN.md` §9, not here.
 |---|---|
 | `src/http/respond.mjs` | `send`, `fail`, `HearthError`: JSON answers, errors in plain words. |
 | `src/http/body.mjs` | Reading a request body (with a limit) and parsing it as JSON. |
-| `src/http/router.mjs` | The route table lookup: `"METHOD /path"` → route. |
+| `src/http/router.mjs` | The route table lookup: `"METHOD /path"` → route; `"/*"` routes answer a whole subtree. |
 
 ## Who is asking
 
@@ -51,7 +51,35 @@ in `docs/DESIGN.md` §9, not here.
 | `src/backup/move.mjs` | Moving aside and back without deleting, around her keys' places. |
 | `src/homes/store.mjs` | A home's settings, storage, and records (`db/`, `xdc/`) on disk. |
 | `src/traj/store.mjs` | Her trajectories: monthly JSONL, one run per id, ratings as an append log. |
+| `src/traj/routes.mjs` | `POST /hearth/traj/put`, `/rate`, `GET /traj/stats`, `POST /traj/export` (JSONL). |
+| `src/traj/formats.mjs` | Runs as training data: OpenAI messages + tools, ShareGPT; the Atelier's keep filters. |
 | `src/vault/bulk.mjs` | Writing many vault files into a fresh folder (an import), stand-ins remembered per folder. |
+
+## Tools
+
+| File | What it is |
+|---|---|
+| `src/tools/call.mjs` | `GET /hearth/tool/list`, `POST /tool/call` (core and module tools), `POST /tool/hands` (owner). |
+| `src/tools/shell.mjs` | The shell tool: a real shell in her vault folder, output capped, a time limit that stops the tree. |
+| `src/tools/hands.mjs` | Whether a home's devices may use tools that act on the host itself. |
+| `src/homes/log.mjs` | What was done in each home, one JSON line per event; never outputs or keys. |
+
+## Live changes and sync
+
+| File | What it is |
+|---|---|
+| `src/events/routes.mjs` | `GET /hearth/events` (SSE, resumable), `GET /vault/changes?since=`, `GET /vault/manifest`. |
+| `src/events/bus.mjs` | Each home's numbered changes: a ring, listeners, "resync" when a client fell too far behind. |
+| `src/events/watch.mjs` | Watching a vault folder: every change, by vault name, HEARTH's temporary files left out. |
+| `src/vault/manifest.mjs` | A vault's whole shape (folders, files with size and mtime), for a first sync. |
+
+## MCP servers, shared
+
+| File | What it is |
+|---|---|
+| `src/mcp/routes.mjs` | `GET /hearth/mcp`, `/hearth/mcp/<server>`: the house's servers and her home's own (hands). |
+| `src/mcp/bridge.mjs` | MCP streamable HTTP in front of one shared stdio server: initialize cached, ids mapped. |
+| `src/mcp/stdio.mjs` | One stdio MCP server, started and initialized by HEARTH (harvested from host/mcp_client.cjs). |
 
 ## Modules: the extension point
 
@@ -69,6 +97,7 @@ in `docs/DESIGN.md` §9, not here.
 | `src/vault/resolve.mjs` | Finding and placing a vault path, a name at a time; links out of the vault refused. |
 | `src/vault/fsops.mjs` | Atomic writes, with retries while Windows holds a file busy. |
 | `src/vault/routes.mjs` | `POST /hearth/vault/read`, `/write`, `/list`. |
+| `src/vault/changes.mjs` | `POST /hearth/vault/mkdir`, `/move`, `/delete` (to the home's trash, never gone). |
 
 ## Tests
 
@@ -85,6 +114,11 @@ in `docs/DESIGN.md` §9, not here.
 | `tests/fixtures/modules/broken-start/module.mjs` | A test module whose start() fails (left out). |
 | `tests/backup-format.test.mjs` | `src/backup/lines-read.mjs`, `lines-write.mjs`, `decode.mjs`, `migrate.mjs`, `secrets.mjs` |
 | `tests/backup-routes.test.mjs` | The backup routes end to end: round trip, toggles, keys, her keys' places, undo, owner only. |
+| `tests/traj.test.mjs` | `src/traj/*`: kept once, ratings, stats, the export's formats and filters. |
+| `tests/tools.test.mjs` | `src/tools/*`, `src/homes/log.mjs`: the shell, time limits, hands, module tools, the log. |
+| `tests/mcp.test.mjs` | `src/mcp/*`: one shared process, batches, ids, refusals, her own server's cwd and hands. |
+| `tests/fixtures/mcp/echo-server.mjs` | A tiny stdio MCP server for the tests. |
+| `tests/events.test.mjs` | `src/events/*`, `src/vault/manifest.mjs`, `changes.mjs`: manifest, polling, SSE, resync, mkdir/move/delete. |
 | `tests/helpers.mjs` | Temporary folders and a small HTTP client for the tests. |
 
 ## Docs

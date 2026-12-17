@@ -42,11 +42,19 @@ export const backupRoutes = {
   },
   "POST /backup/apply": {
     owner: true,
-    run: ({ body, home, root, way }) => applyImport(root, home, String(body.id || ""), { pass: passOf(body, way), isHers: hersFor(root, home.id) }),
+    async run({ body, home, root, way, events }) {
+      const rec = await applyImport(root, home, String(body.id || ""), { pass: passOf(body, way), isHers: hersFor(root, home.id) });
+      events?.resync(home.id); // her clients read everything again
+      return rec;
+    },
   },
   "POST /backup/undo": {
     owner: true,
-    run: ({ body, home, root }) => undoImport(root, home, String(body.id || ""), { isHers: hersFor(root, home.id) }),
+    async run({ body, home, root, events }) {
+      const rec = await undoImport(root, home, String(body.id || ""), { isHers: hersFor(root, home.id) });
+      events?.resync(home.id);
+      return rec;
+    },
   },
   "GET /backup/imports": { run: ({ home, root }) => ({ imports: listImports(root, home.id) }) },
   "POST /backup/export": {

@@ -1,5 +1,6 @@
 // The route table: "METHOD /path" (under HEARTH's prefix) → { open?, run(ctx) }. An open route answers anyone;
 // every other route needs someone HEARTH trusts (auth/) and a home they may enter (homes/registry.mjs).
+// A key ending in "/*" ("POST /mcp/*") answers everything under that path; the rest of the path is the route's `rest`.
 
 /**
  * @param {Record<string, { open?: boolean, run: Function }>} table
@@ -13,9 +14,18 @@ export function createRouter(table) {
     if (!byPath.has(sub)) byPath.set(sub, new Map());
     byPath.get(sub).set(method, route);
   }
+  const stars = [...byPath.keys()].filter((k) => k.endsWith("/*")).map((k) => [k.slice(0, -1), byPath.get(k)]);
   return (method, sub) => {
-    const methods = byPath.get(sub);
-    if (!methods) return null;
-    return methods.get(method) || "method";
+    let methods = byPath.get(sub);
+    let rest;
+    if (!methods) {
+      const hit = stars.find(([base]) => sub.startsWith(base) && sub.length > base.length);
+      if (!hit) return null;
+      [, methods] = hit;
+      rest = sub.slice(hit[0].length);
+    }
+    const route = methods.get(method);
+    if (!route) return "method";
+    return rest === undefined ? route : { ...route, rest };
   };
 }
