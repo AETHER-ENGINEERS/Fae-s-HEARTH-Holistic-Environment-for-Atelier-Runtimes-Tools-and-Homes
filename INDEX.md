@@ -97,6 +97,7 @@ in `docs/DESIGN.md` §9, not here.
 | `src/vault/resolve.mjs` | Finding and placing a vault path, a name at a time; links out of the vault refused. |
 | `src/vault/fsops.mjs` | Atomic writes, with retries while Windows holds a file busy. |
 | `src/vault/routes.mjs` | `POST /hearth/vault/read`, `/write`, `/list`. |
+| `src/vault/changes.mjs` | `POST /hearth/vault/mkdir`, `/move`, `/delete` (to the home's trash, never gone). |
 
 ## Tests
 
@@ -117,7 +118,7 @@ in `docs/DESIGN.md` §9, not here.
 | `tests/tools.test.mjs` | `src/tools/*`, `src/homes/log.mjs`: the shell, time limits, hands, module tools, the log. |
 | `tests/mcp.test.mjs` | `src/mcp/*`: one shared process, batches, ids, refusals, her own server's cwd and hands. |
 | `tests/fixtures/mcp/echo-server.mjs` | A tiny stdio MCP server for the tests. |
-| `tests/events.test.mjs` | `src/events/*`, `src/vault/manifest.mjs`: manifest, polling, SSE live and resumed, resync. |
+| `tests/events.test.mjs` | `src/events/*`, `src/vault/manifest.mjs`, `changes.mjs`: manifest, polling, SSE, resync, mkdir/move/delete. |
 | `tests/helpers.mjs` | Temporary folders and a small HTTP client for the tests. |
 
 ## Docs

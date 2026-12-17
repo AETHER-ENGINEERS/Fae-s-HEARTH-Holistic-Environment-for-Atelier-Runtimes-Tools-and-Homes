@@ -11,6 +11,8 @@ handler's inputs (`createHearth`), or the routes' shapes. Newest first.
   - `GET /hearth/vault/changes?since=` is for clients that poll.
   - `GET /hearth/vault/manifest` gives the whole vault for a first sync, with the `seq` to follow from.
   - `resync` is told when a client fell too far behind, and after a backup is brought in or undone.
+- `POST /hearth/vault/mkdir`, `/move` and `/delete`. Delete moves into the home's `trash/<when>/`, never gone. Her
+  keys' places are never moved or deleted this way.
 - Routes get `events` in their context.
 
 ## 0.6.0 (2026-12-17)

@@ -62,6 +62,7 @@ if (await hearth.handle(req, res)) return;
 | `POST /hearth/vault/read` `{ home?, path }` | A file as `text` or `base64`, with `size` and `mtime` |
 | `POST /hearth/vault/write` `{ home?, path, text \| base64, ifMtime? }` | An atomic write that makes parent folders |
 | `POST /hearth/vault/list` `{ home?, path? }` | A folder's entries |
+| `POST /hearth/vault/mkdir`, `/move` `{ from, to }`, `/delete` | Folders, moves, and deletes into the home's trash |
 | `POST /hearth/backup/import` (body: the file) → `/apply` `{ id }`, `/undo` `{ id }` | Bring an Atelier backup in (house owner only); undoable |
 | `POST /hearth/backup/export` `{ home?, kind?, traj?, xdc? }` | The home as an Atelier backup file |
 | `POST /hearth/traj/put`, `/traj/rate`, `GET /traj/stats`, `POST /traj/export` | Her trajectories: kept, rated, counted, exported as training data |

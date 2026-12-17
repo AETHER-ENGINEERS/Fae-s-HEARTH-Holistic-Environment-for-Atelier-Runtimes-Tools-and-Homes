@@ -100,3 +100,22 @@ test("bringing a backup in tells clients to resync", async () => {
   const ev = (await ask(port, { path: `/hearth/vault/changes?since=${from}` })).body.events;
   assert.ok(ev.some((e) => e.type === "resync"));
 });
+
+test("mkdir, move and delete; delete keeps her things in the home's trash; her keys' places stay", async () => {
+  const post = (p, body) => ask(port, { method: "POST", path: p, body });
+  assert.equal((await post("/hearth/vault/mkdir", { path: "/A/B/C" })).status, 200);
+  assert.equal((await ask(port, { path: "/hearth/vault/manifest?path=/A" })).body.dirs.includes("/A/B/C"), true);
+  await write("/A/Note.md", "n");
+  await write("/A/other.md", "o");
+  assert.equal((await post("/hearth/vault/move", { from: "/A/Note.md", to: "/A/B/note.md" })).status, 200);
+  assert.equal((await post("/hearth/vault/move", { from: "/A/other.md", to: "/A/B/note.md" })).status, 409);
+  assert.equal((await post("/hearth/vault/move", { from: "/A", to: "/A/B/x" })).status, 400);
+  assert.equal((await post("/hearth/vault/read", { path: "/A/B/note.md" })).body.text, "n");
+  assert.equal((await post("/hearth/vault/delete", { path: "/A/B/note.md" })).body.trashed, true);
+  assert.equal((await post("/hearth/vault/read", { path: "/A/B/note.md" })).status, 404);
+  const trash = fs.readdirSync(path.join(root, "pandora", "trash"));
+  assert.equal(trash.length, 1);
+  await write("/Pandora/wallets/dmd.json", "{}");
+  assert.equal((await post("/hearth/vault/delete", { path: "/Pandora/wallets/dmd.json" })).status, 403);
+  assert.equal((await post("/hearth/vault/move", { from: "/Pandora/wallets/dmd.json", to: "/x.json" })).status, 403);
+});

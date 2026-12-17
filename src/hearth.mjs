@@ -21,6 +21,7 @@ import { loopbackOwner, ownerFor } from "./auth/local.mjs";
 import { createHomes } from "./homes/registry.mjs";
 import { hello, isPrivate, via } from "./net/hello.mjs";
 import { vaultRoutes } from "./vault/routes.mjs";
+import { changeRoutes } from "./vault/changes.mjs";
 import { backupRoutes } from "./backup/routes.mjs";
 import { trajRoutes } from "./traj/routes.mjs";
 import { createToolRoutes } from "./tools/call.mjs";
@@ -58,6 +59,7 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
     "GET /hello": { open: true, run: ({ way, who }) => hello({ version: VERSION, way, who, homes: homes.list() }) },
     "GET /modules": { home: false, run: listModules },
     ...vaultRoutes,
+    ...changeRoutes,
     ...backupRoutes,
     ...trajRoutes,
     ...createToolRoutes({ moduleTools: tools, hands, log }),
