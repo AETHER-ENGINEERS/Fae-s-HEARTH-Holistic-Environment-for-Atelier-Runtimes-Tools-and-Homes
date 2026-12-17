@@ -18,7 +18,7 @@ in `docs/DESIGN.md` §9, not here.
 |---|---|
 | `src/http/respond.mjs` | `send`, `fail`, `HearthError`: JSON answers, errors in plain words. |
 | `src/http/body.mjs` | Reading a request body (with a limit) and parsing it as JSON. |
-| `src/http/router.mjs` | The route table lookup: `"METHOD /path"` → route. |
+| `src/http/router.mjs` | The route table lookup: `"METHOD /path"` → route; `"/*"` routes answer a whole subtree. |
 
 ## Who is asking
 
@@ -64,6 +64,14 @@ in `docs/DESIGN.md` §9, not here.
 | `src/tools/hands.mjs` | Whether a home's devices may use tools that act on the host itself. |
 | `src/homes/log.mjs` | What was done in each home, one JSON line per event; never outputs or keys. |
 
+## MCP servers, shared
+
+| File | What it is |
+|---|---|
+| `src/mcp/routes.mjs` | `GET /hearth/mcp`, `/hearth/mcp/<server>`: the house's servers and her home's own (hands). |
+| `src/mcp/bridge.mjs` | MCP streamable HTTP in front of one shared stdio server: initialize cached, ids mapped. |
+| `src/mcp/stdio.mjs` | One stdio MCP server, started and initialized by HEARTH (harvested from host/mcp_client.cjs). |
+
 ## Modules: the extension point
 
 | File | What it is |
@@ -98,6 +106,8 @@ in `docs/DESIGN.md` §9, not here.
 | `tests/backup-routes.test.mjs` | The backup routes end to end: round trip, toggles, keys, her keys' places, undo, owner only. |
 | `tests/traj.test.mjs` | `src/traj/*`: kept once, ratings, stats, the export's formats and filters. |
 | `tests/tools.test.mjs` | `src/tools/*`, `src/homes/log.mjs`: the shell, time limits, hands, module tools, the log. |
+| `tests/mcp.test.mjs` | `src/mcp/*`: one shared process, batches, ids, refusals, her own server's cwd and hands. |
+| `tests/fixtures/mcp/echo-server.mjs` | A tiny stdio MCP server for the tests. |
 | `tests/helpers.mjs` | Temporary folders and a small HTTP client for the tests. |
 
 ## Docs

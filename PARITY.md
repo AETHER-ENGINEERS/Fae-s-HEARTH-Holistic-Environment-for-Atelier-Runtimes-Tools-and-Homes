@@ -33,7 +33,7 @@ xdc apps (`docs/backup-and-tuning.md`). Those rows are at the top.
 | `backup.cjs` | The Atelier's backup in and out | `src/backup/` | ✔ 0.3.0 |
 | `home_host.cjs` host_shell | The host's real shell, only in her hands | `src/tools/shell.mjs`, `hands.mjs`, `call.mjs` | ✔ 0.5.0 |
 | `shell.cjs`, `shell_node_child.cjs`, `shell_fallback.js` | Her Atelier's own shell (BusyBox, vault commands), from her page | `src/tools/` | planned |
-| `mcp_client.cjs` | MCP servers as children | `src/mcp/` | planned |
+| `mcp_client.cjs` | MCP servers as children | `src/mcp/` | ◐ 0.6.0: stdio servers (house and home) shared over streamable HTTP; her url servers and exposure modes still her Atelier's |
 | `tool_router.cjs`, `her_tools.cjs`, `atelier_tools.cjs`, `bridge_tools.cjs` | Her tools | `src/tools/` | planned |
 | `loop.cjs`, `runtime.cjs`, `queue.cjs`, `steer.cjs`, `ctxguard.cjs` | Her loop on the host | `src/loop/` | planned |
 | `models.cjs`, `model_router.cjs`, `engines.cjs` | Her models and engines | `src/models/` | planned |

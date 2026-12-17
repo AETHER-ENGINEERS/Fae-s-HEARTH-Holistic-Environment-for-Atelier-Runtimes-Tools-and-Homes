@@ -66,6 +66,7 @@ if (await hearth.handle(req, res)) return;
 | `POST /hearth/backup/export` `{ home?, kind?, traj?, xdc? }` | The home as an Atelier backup file |
 | `POST /hearth/traj/put`, `/traj/rate`, `GET /traj/stats`, `POST /traj/export` | Her trajectories: kept, rated, counted, exported as training data |
 | `POST /hearth/tool/call` `{ tool, args }`, `GET /tool/list` | Her tools: the shell, and every module's |
+| `/hearth/mcp/<server>` (MCP streamable HTTP), `GET /hearth/mcp` | The house's and her home's MCP servers, shared with every client |
 | `GET /hearth/modules` | The modules that loaded, their routes and tools, and any that didn't (with why) |
 | `/hearth/<module>/…` | A module's own routes (`modules/README.md`) |
 

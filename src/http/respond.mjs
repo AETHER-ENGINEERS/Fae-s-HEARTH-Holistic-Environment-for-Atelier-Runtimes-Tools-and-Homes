@@ -46,3 +46,14 @@ export async function streamOut(res, out) {
     res.destroy(err);
   }
 }
+
+/** A route's own answer, when it needs its status or headers (MCP: 202, Mcp-Session-Id): `out.reply`. */
+export function sendReply(res, { status = 200, headers = {}, body } = {}) {
+  if (body === undefined) {
+    res.writeHead(status, { "Cache-Control": "no-store", ...headers });
+    return void res.end();
+  }
+  const text = JSON.stringify(body);
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers });
+  res.end(text);
+}
