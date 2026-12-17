@@ -22,6 +22,7 @@ import { createHomes } from "./homes/registry.mjs";
 import { hello, isPrivate, via } from "./net/hello.mjs";
 import { vaultRoutes } from "./vault/routes.mjs";
 import { backupRoutes } from "./backup/routes.mjs";
+import { trajRoutes } from "./traj/routes.mjs";
 import { loadModules, moduleFolders } from "./modules/loader.mjs";
 
 const REPO_MODULES = fileURLToPath(new URL("../modules/", import.meta.url));
@@ -47,6 +48,7 @@ export function createHearth({ root, prefix = "/hearth", trust = loopbackOwner, 
     "GET /modules": { home: false, run: listModules },
     ...vaultRoutes,
     ...backupRoutes,
+    ...trajRoutes,
   };
   let route = createRouter(core);
 

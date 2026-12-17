@@ -51,6 +51,8 @@ in `docs/DESIGN.md` §9, not here.
 | `src/backup/move.mjs` | Moving aside and back without deleting, around her keys' places. |
 | `src/homes/store.mjs` | A home's settings, storage, and records (`db/`, `xdc/`) on disk. |
 | `src/traj/store.mjs` | Her trajectories: monthly JSONL, one run per id, ratings as an append log. |
+| `src/traj/routes.mjs` | `POST /hearth/traj/put`, `/rate`, `GET /traj/stats`, `POST /traj/export` (JSONL). |
+| `src/traj/formats.mjs` | Runs as training data: OpenAI messages + tools, ShareGPT; the Atelier's keep filters. |
 | `src/vault/bulk.mjs` | Writing many vault files into a fresh folder (an import), stand-ins remembered per folder. |
 
 ## Modules: the extension point
@@ -85,6 +87,7 @@ in `docs/DESIGN.md` §9, not here.
 | `tests/fixtures/modules/broken-start/module.mjs` | A test module whose start() fails (left out). |
 | `tests/backup-format.test.mjs` | `src/backup/lines-read.mjs`, `lines-write.mjs`, `decode.mjs`, `migrate.mjs`, `secrets.mjs` |
 | `tests/backup-routes.test.mjs` | The backup routes end to end: round trip, toggles, keys, her keys' places, undo, owner only. |
+| `tests/traj.test.mjs` | `src/traj/*`: kept once, ratings, stats, the export's formats and filters. |
 | `tests/helpers.mjs` | Temporary folders and a small HTTP client for the tests. |
 
 ## Docs

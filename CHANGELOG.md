@@ -3,6 +3,14 @@
 A line here for every change a fork or a mount must know about: the module contract (`modules/README.md`), the
 handler's inputs (`createHearth`), or the routes' shapes. Newest first.
 
+## 0.4.0 (2026-12-17)
+
+- **Her trajectory routes.** `POST /hearth/traj/put` (one run, or many) keeps each run once, by id.
+  `/traj/rate` logs a rating. `GET /traj/stats` counts them.
+- `POST /traj/export` writes JSONL in the Atelier's own formats (OpenAI messages + tools, or ShareGPT), with its
+  filters (clean, good, all), and with thinking and metadata as choices. Tool call ids are numbered, so the same
+  runs always make the same file.
+
 ## 0.3.0 (2026-12-17)
 
 - **Backups, for parity.** `POST /hearth/backup/import` takes the Atelier's backup file (the line format, the old

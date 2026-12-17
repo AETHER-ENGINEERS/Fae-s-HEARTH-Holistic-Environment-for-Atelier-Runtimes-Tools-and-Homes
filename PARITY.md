@@ -17,7 +17,8 @@ xdc apps (`docs/backup-and-tuning.md`). Those rows are at the top.
 - [x] Backup export, with toggles for trajectories and xdc → `src/backup/lines-write.mjs`, `export.mjs` (0.3.0)
 - [x] Keys apart: the person's keys only with "include keys", into write-only files; hers never touched
   (`host/backup.cjs` herKeys) → `src/backup/secrets.mjs` (0.3.0)
-- [x] Trajectory store and ratings → `src/traj/store.mjs` (0.3.0; its own routes come next)
+- [x] Trajectory store and ratings → `src/traj/store.mjs` (0.3.0), and its routes: put, rate, stats, export as
+  OpenAI or ShareGPT JSONL → `src/traj/routes.mjs`, `formats.mjs` (0.4.0)
 - [x] Round-trip test: import, then export, gives the same backup (`tests/backup-routes.test.mjs`)
 - [ ] The Atelier writes and reads `@traj/` and `@xdc/` records (a pandora-dee PR)
 
